@@ -141,3 +141,6 @@ knowledge_base/
 output/
 
 *.db
+
+/public/*
+!/public/*.md

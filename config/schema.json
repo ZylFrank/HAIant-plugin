@@ -1,0 +1,54 @@
+{
+    "database": {
+        "name": "app_plugins",
+        "path": "app_plugins.db"
+    },
+    "tables": [
+        {
+            "name": "Plugin",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "INTEGER",
+                    "primary_key": true,
+                    "autoincrement": true
+                },
+                {
+                    "name": "title",
+                    "type": "TEXT",
+                    "nullable": false
+                },
+                {
+                    "name": "description",
+                    "type": "TEXT",
+                    "nullable": true
+                },
+                {
+                    "name": "context",
+                    "type": "TEXT",
+                    "nullable": true
+                },
+                {
+                    "name": "version",
+                    "type": "TEXT",
+                    "nullable": false
+                },
+                {
+                    "name": "file_path",
+                    "type": "TEXT",
+                    "nullable": false
+                },
+                {
+                    "name": "downloads",
+                    "type": "INTEGER"
+                },
+                {
+                    "name": "created_at",
+                    "type": "TIMESTAMP",
+                    "default": "CURRENT_TIMESTAMP"
+                }
+            ],
+            "indexes": ["id", "title"]
+        }
+    ]
+}
