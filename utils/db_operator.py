@@ -1,4 +1,3 @@
-import os
 import sqlite3
 from typing import Any, Dict, List, Optional
 
@@ -13,7 +12,7 @@ def dict_factory(cursor, row):
 class DatabaseOperator:
     def __init__(self, db_path: str):
         # Connect database
-        self.conn = sqlite3.connect(db_path)
+        self.conn = sqlite3.connect(db_path, check_same_thread=False)
         self.conn.row_factory = dict_factory
         self.cursor = self.conn.cursor()
 
@@ -138,7 +137,7 @@ class DatabaseOperator:
         
         return self.cursor.fetchone()
 
-    def get_all(self, table_name: str, conditions: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    def get_all(self, table_name: str, conditions: Optional[Dict[str, Any]] = None,) -> List[Dict[str, Any]]:
         """
         Get all records from the specified table
         Args:

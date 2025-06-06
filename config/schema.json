@@ -34,13 +34,9 @@
                     "nullable": false
                 },
                 {
-                    "name": "file_path",
+                    "name": "file_name",
                     "type": "TEXT",
                     "nullable": false
-                },
-                {
-                    "name": "downloads",
-                    "type": "INTEGER"
                 },
                 {
                     "name": "created_at",

@@ -33,7 +33,7 @@ ollama list
 ```
     """,
     "version":"V1.0.0",
-    "file_path":"GS-plugin.py",
+    "file_name":"GS-plugin.zip",
 }, {
     "title":"精准设计育种智能体",
     "description":"基于精准设计育种智能体，提供精准的育种建议。",
@@ -48,7 +48,7 @@ ollama list
     - 检查: `ollama list`
 """,
     "version":"V1.0.0",
-    "file_path":"PD-plugin.py",
+    "file_name":"PD-plugin.zip",
 }];
 
 
