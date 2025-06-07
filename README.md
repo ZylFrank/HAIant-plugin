@@ -20,3 +20,20 @@ cd initial
 python 1.addplugin.py
 
 ```
+
+## delpoy
+
+```bash
+# 构建镜像
+docker build -f ./Dockerfile -t personal-ai-plugin:1.0.0.0607 .
+
+# 安装依赖
+docker run --rm  -v `pwd`:/app -w /app personal-ai-plugin:1.0.0.0607 /bin/sh -c "python -m venv venv && source venv/bin/activate && pip install -r requirements.txt"
+
+# 执行文件
+docker run --rm  -v `pwd`:/app -w /app personal-ai-plugin:1.0.0.0607 /bin/sh -c "source venv/bin/activate && cd initial && python 1.addplugin.py"
+
+# 创建并启动容器(第一次启动)
+docker run -p 8080:8000 -v ./:/app --name personal-ai-plugin personal-ai-plugin:1.0.0.0607
+
+```
