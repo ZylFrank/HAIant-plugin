@@ -103,6 +103,7 @@ class DatabaseOperator:
         sql = f"INSERT INTO {table_name} ({columns}) VALUES ({placeholders})"
         self.cursor.execute(sql, tuple(data.values()))
         self.conn.commit()
+        return self.cursor.lastrowid
 
 
     def insert_many(self, table_name: str, data: Dict[str, Any]) -> None:
@@ -156,6 +157,14 @@ class DatabaseOperator:
         
         return self.cursor.fetchall()
 
+    def delete_one(self, table_name: str, id: int) -> bool:
+        try:
+            sql = f"DELETE FROM {table_name} WHERE id = ?"
+            self.cursor.execute(sql, (id,))
+            self.conn.commit()
+            return True
+        except Exception as e:
+            return False
 
     def close(self) -> None:
         """
