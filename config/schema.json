@@ -5,16 +5,20 @@
     },
     "tables": [
         {
-            "name": "Plugin",
+            "name": "Agent",
             "columns": [
                 {
                     "name": "id",
-                    "type": "INTEGER",
-                    "primary_key": true,
-                    "autoincrement": true
+                    "type": "TEXT",
+                    "primary_key": true
                 },
                 {
                     "name": "title",
+                    "type": "TEXT",
+                    "nullable": false
+                },
+                {
+                    "name": "title_en",
                     "type": "TEXT",
                     "nullable": false
                 },
@@ -24,9 +28,24 @@
                     "nullable": true
                 },
                 {
+                    "name": "description_en",
+                    "type": "TEXT",
+                    "nullable": true
+                },
+                {
                     "name": "context",
                     "type": "TEXT",
                     "nullable": true
+                },
+                {
+                    "name": "context_en",
+                    "type": "TEXT",
+                    "nullable": true
+                },
+                {
+                    "name": "category",
+                    "type": "TEXT",
+                    "nullable": false
                 },
                 {
                     "name": "version",
@@ -42,6 +61,27 @@
                     "name": "created_at",
                     "type": "TIMESTAMP",
                     "default": "CURRENT_TIMESTAMP"
+                }
+            ],
+            "indexes": ["id", "title"]
+        },
+        {
+            "name": "Category",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "TEXT",
+                    "primary_key": true
+                },
+                {
+                    "name": "title",
+                    "type": "TEXT",
+                    "nullable": false
+                },
+                {
+                    "name": "title_en",
+                    "type": "TEXT",
+                    "nullable": false
                 }
             ],
             "indexes": ["id", "title"]

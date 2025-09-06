@@ -37,3 +37,11 @@ docker run --rm  -v `pwd`:/app -w /app personal-ai-plugin:1.0.0.0607 /bin/sh -c 
 docker run -p 8080:8000 -v ./:/app --name personal-ai-plugin personal-ai-plugin:1.0.0.0607
 
 ```
+
+## Export table data
+
+```bash
+
+sqlite3 -header -csv app_plugins.db "SELECT * FROM Plugin;" > plugin.csv
+
+```

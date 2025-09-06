@@ -105,18 +105,25 @@ class DatabaseOperator:
         self.conn.commit()
 
 
-    def insert_many(self, table_name: str, data: Dict[str, Any]) -> None:
-        """
-        Insert many record into the specified table
-        Args:
-            table_name: Name of the table to insert into
-            data: Dictionary containing column names and values
-        """
-        columns = ', '.join(data.keys())
-        placeholders = ', '.join(['?'] * len(data))
-        sql = f"INSERT INTO {table_name} ({columns}) VALUES ({placeholders})"
-        self.cursor.execute(sql, tuple(data.values()))
-        self.conn.commit()
+    def insert_many(self, table_name: str, data_list: List[Dict[str, Any]]) -> None:
+        try:
+            if not data_list:
+                return True
+                
+            # Use the first record to get column names
+            columns = list(data_list[0].keys())
+            placeholders = ', '.join(['?'] * len(columns))
+            sql = f"INSERT INTO {table_name} ({', '.join(columns)}) VALUES ({placeholders})"
+            
+            # Convert list of dicts to list of tuples
+            values = [tuple(record.values()) for record in data_list]
+            
+            # Execute many
+            self.cursor.executemany(sql, values)
+            self.conn.commit()
+            
+        except Exception as e:
+            self.conn.rollback()
     
     def get_one(self, table_name: str, conditions: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
         """

@@ -9,16 +9,28 @@ from utils import DatabaseOperator, load_json
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_DATA = load_json(os.path.join(PROJECT_DIR, "config", "schema.json"))
 
-db = DatabaseOperator(os.path.join(PROJECT_DIR, SCHEMA_DATA["database"]["path"]));
-# db.init_database(SCHEMA_DATA["tables"]);
+db = DatabaseOperator(os.path.join(PROJECT_DIR, SCHEMA_DATA["database"]["path"]))
 
-db.init_database(SCHEMA_DATA["tables"], force=True); # will drop existing tables and create new ones
+db.init_database(SCHEMA_DATA["tables"], force=False)
 
 
 app = FastAPI()
 
 # Mount the static files directory
 app.mount("/static", StaticFiles(directory="public"), name="static")
+
+@app.get("/agents")
+def get_agents():
+    try:
+        categories = db.get_all("Category")
+        if len(categories) > 0:
+            for index, item in enumerate(categories):
+                agents = db.get_all("Agent", {"category": item["id"]})
+                categories[index]["children"] = agents
+        return {"status": "success", "data": categories}
+    except Exception as e:
+        print(f"Error getting agents: {e}")
+        return {"status": "error", "data": []}
 
 
 @app.get("/plugins")

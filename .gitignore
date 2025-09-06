@@ -144,3 +144,7 @@ output/
 
 /public/*
 !/public/*.md
+
+*.txt
+
+*.csv
