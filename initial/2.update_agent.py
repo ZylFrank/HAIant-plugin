@@ -32,9 +32,9 @@ if __name__ == "__main__":
         agent_data = read_csv(sys.argv[1])
         for index, agent in enumerate(agent_data):
             row_data = {
+                **agent,
                 "id": str(uuid.uuid5(uuid.NAMESPACE_URL, agent["title"])),
                 "category": str(uuid.uuid5(uuid.NAMESPACE_URL, agent["category"])),
-                **agent
             }
             db.upsert_one("Agent", row_data, {"id": row_data["id"]})
 
