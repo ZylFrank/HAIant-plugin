@@ -162,6 +162,56 @@ class DatabaseOperator:
             self.cursor.execute(sql)
         
         return self.cursor.fetchall()
+    
+
+    def update_one(self, table_name: str, data: Dict[str, Any], identifier: Dict[str, Any]) -> bool:
+        """
+        Update a record in the specified table by id or name.
+        Args:
+            table_name: Name of the table to update
+            data: Dictionary of columns and new values to set
+            identifier: Dictionary with one key, e.g., {'id': 1} or {'name': 'xxx'}
+        Returns:
+            True if update succeeded, False otherwise
+        """
+        if not identifier or len(identifier) != 1:
+            raise ValueError("Identifier must be a dict with a single key (id or name).")
+        set_clause = ", ".join([f"{k} = ?" for k in data.keys()])
+        id_key, id_value = list(identifier.items())[0]
+        sql = f"UPDATE {table_name} SET {set_clause} WHERE {id_key} = ?"
+        try:
+            self.cursor.execute(sql, tuple(data.values()) + (id_value,))
+            self.conn.commit()
+            return self.cursor.rowcount > 0
+        except Exception as e:
+            self.conn.rollback()
+            return False
+        
+
+    def upsert_one(self, table_name: str, data: Dict[str, Any], identifier: Dict[str, Any]) -> bool:
+        """
+        Update a record if it exists, otherwise insert a new one.
+        Args:
+            table_name: Name of the table
+            data: Dictionary of columns and values to insert or update
+            identifier: Dictionary with one key to uniquely identify the record (e.g., {'id': 1} or {'name': 'xxx'})
+        Returns:
+            True if update or insert succeeded, False otherwise
+        """
+        try:
+            existing = self.get_one(table_name, identifier)
+            if existing:
+                # Update
+                return self.update_one(table_name, data, identifier)
+            else:
+                # Insert (merge identifier and data)
+                insert_data = data.copy()
+                insert_data.update(identifier)
+                self.insert_one(table_name, insert_data)
+                return True
+        except Exception as e:
+            self.conn.rollback()
+            return False
 
 
     def close(self) -> None:
