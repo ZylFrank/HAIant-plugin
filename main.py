@@ -22,7 +22,7 @@ app.mount("/static", StaticFiles(directory="public"), name="static")
 @app.get("/agents")
 def get_agents():
     try:
-        categories = db.get_all("Category")
+        categories = db.get_all("Category", order_by="display_order ASC")
         if len(categories) > 0:
             for index, item in enumerate(categories):
                 agents = db.get_all("Agent", {"category": item["id"]})

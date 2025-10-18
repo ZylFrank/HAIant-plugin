@@ -82,6 +82,12 @@
                     "name": "title_en",
                     "type": "TEXT",
                     "nullable": false
+                },
+                {
+                    "name": "display_order",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": 0
                 }
             ],
             "indexes": ["id", "title"]

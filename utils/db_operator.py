@@ -19,37 +19,64 @@ class DatabaseOperator:
     def _build_create_table_sql(self, table: Dict[str, Any]) -> str:
         """Build CREATE TABLE SQL statement from table schema"""
         columns = []
-        for column in table['columns']:
+        foreigns = []
+        for column in table["columns"]:
             col_def = f"{column['name']} {column['type']}"
-            if column.get('primary_key'):
+            if column.get("primary_key"):
                 col_def += " PRIMARY KEY"
-            if column.get('autoincrement'):
+            if column.get("autoincrement"):
                 col_def += " AUTOINCREMENT"
-            if column.get('nullable') is False:
+            if column.get("nullable") is False:
                 col_def += " NOT NULL"
-            if 'default' in column:
-                col_def += f" DEFAULT {column['default']}"
+            if "default" in column:
+                if column["type"].upper() == "TIMESTAMP" and column["default"] == "CURRENT_TIMESTAMP":
+                    col_def += f" DEFAULT (datetime('now', 'localtime'))"
+                else:
+                    col_def += f" DEFAULT {column['default']}"
+            if column.get("foreign"):
+                foreign_def = f"FOREIGN KEY ({column['name']}) REFERENCES {column['foreign']['table']} ({column['foreign']['to']})"
+                if column["foreign"].get("on_delete"):
+                    foreign_def += f" ON DELETE {column['foreign']['on_delete']}"
+                foreigns.append(foreign_def)
             columns.append(col_def)
-        
+
         sql = f"CREATE TABLE IF NOT EXISTS {table['name']} (\n"
         sql += ",\n".join(columns)
+        if foreigns:
+            sql += ",\n"
+            sql += ",\n".join(foreigns)
         sql += "\n)"
         return sql
-    
+
     def _check_table_exists(self, table_name: str) -> bool:
         """
-        Check if a table exists in the database
-        Args:
-            table_name: Name of the table to check
-        Returns:
-            bool: True if table exists, False otherwise
+        Check table exists
         """
-        self.cursor.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
-            (table_name,)
-        )
-        return self.cursor.fetchone() is not None
-    
+        exist = True
+        self.cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name=?", (table_name,))
+        if self.cursor.fetchone() is None:
+            exist = False
+
+        return exist
+
+    def _update_table_schema(self, table_name: str, table_schema: Optional[Dict[str, Any]] = None):
+        """
+        Update table schema, pleace make sure the table exists
+        """
+        self.cursor.execute(f"PRAGMA table_info({table_name})")
+        existing_columns = {row["name"]: row for row in self.cursor.fetchall()}
+
+        for item in table_schema:
+            if item["name"] not in existing_columns:
+                sql = f"ALTER TABLE {table_name} ADD COLUMN {item['name']} {item['type']}"
+                if item.get("default"):
+                    if item["type"].upper() == "TIMESTAMP" and item["default"] == "CURRENT_TIMESTAMP":
+                        col_def += f" DEFAULT (datetime('now', 'localtime'))"
+                    else:
+                        col_def += f" DEFAULT {item['default']}"
+
+                self.cursor.execute(sql)
+                self.conn.commit()
 
     def init_database(self, tables: list, force: bool = False) -> None:
         """
@@ -60,9 +87,8 @@ class DatabaseOperator:
         """
         try:
             for table_obj in tables:
-                table_name = table_obj['name']
+                table_name = table_obj["name"]
                 if force:
-                    print("drop table:", table_name)
                     # Drop existing table
                     self.cursor.execute(f"DROP TABLE IF EXISTS {table_name};")
                     create_sql = self._build_create_table_sql(table_obj)
@@ -73,8 +99,11 @@ class DatabaseOperator:
                         self.cursor.execute(
                             f"CREATE INDEX {table_obj['name']}_{index_key}_index ON {table_obj['name']} ({index_key});"
                         )
-                    print("create table:", table_name)
-                elif not self._check_table_exists(table_name):
+                elif self._check_table_exists(table_name):
+                    # update table schema
+                    self._update_table_schema(table_name, table_obj["columns"])
+                else:
+                    # not exists
                     create_sql = self._build_create_table_sql(table_obj)
                     self.cursor.execute(create_sql)
 
@@ -83,12 +112,10 @@ class DatabaseOperator:
                         self.cursor.execute(
                             f"CREATE INDEX {table_obj['name']}_{index_key}_index ON {table_obj['name']} ({index_key});"
                         )
-                    print("create table:", table_name)
                 self.conn.commit()
 
         except Exception as e:
-            print(f"Database initialization error: {e}")
-            raise
+            raise ValueError(e)
 
 
     def insert_one(self, table_name: str, data: Dict[str, Any]) -> None:
@@ -144,7 +171,7 @@ class DatabaseOperator:
         
         return self.cursor.fetchone()
 
-    def get_all(self, table_name: str, conditions: Optional[Dict[str, Any]] = None,) -> List[Dict[str, Any]]:
+    def get_all(self, table_name: str, conditions: Optional[Dict[str, Any]] = None, order_by: Optional[str] = None,) -> List[Dict[str, Any]]:
         """
         Get all records from the specified table
         Args:
@@ -154,13 +181,24 @@ class DatabaseOperator:
             A list of dictionaries representing the records
         """
         sql = f"SELECT * FROM {table_name}"
+        params = []
         if conditions:
-            where_clause = ' AND '.join([f"{k} = ?" for k in conditions.keys()])
-            sql += f" WHERE {where_clause}"
-            self.cursor.execute(sql, tuple(conditions.values()))
-        else:
-            self.cursor.execute(sql)
-        
+            wheres = []
+            for k, v in conditions.items():
+                if k.endswith("__ne"):
+                    field = k[:-4]
+                    wheres.append(f"{field} != ?")
+                    params.append(v)
+                else:
+                    wheres.append(f"{k} = ?")
+                    params.append(v)
+
+            # where_clause = ' AND '.join([f"{k} = ?" for k in conditions.keys()])
+            sql += f" WHERE " + " AND ".join(wheres)
+            params = list(conditions.values())
+        if order_by:
+            sql += f" ORDER BY {order_by}"
+        self.cursor.execute(sql, tuple(params))
         return self.cursor.fetchall()
     
 
