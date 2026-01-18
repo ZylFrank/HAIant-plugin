@@ -33,6 +33,17 @@ def get_agents():
         return {"status": "error", "data": []}
 
 
+
+@app.get("/agent/{agent_id}")
+def get_agent(agent_id: str):
+    try:
+        agent_info = db.get_one("Agent", {"id": str(agent_id)})
+        return {"status": "success", "data": agent_info}
+    except Exception as e:
+        print(f"Error getting agents: {e}")
+        return {"status": "error", "data": []}
+    
+
 @app.get("/plugins")
 def get_plugins():
     plugins = db.get_all("Plugin");
