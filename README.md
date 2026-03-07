@@ -45,3 +45,11 @@ docker run -p 8080:8000 -v ./:/app --name personal-ai-plugin personal-ai-plugin:
 sqlite3 -header -csv app_plugins.db "SELECT * FROM Plugin;" > plugin.csv
 
 ```
+
+## 如何更新插件平台
+
+```bash
+1. 将zip包上传到服务器目录
+2. 更新服务器代码
+3. 进入容器内更新数据库
+```
