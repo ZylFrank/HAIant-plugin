@@ -39,7 +39,7 @@ if __name__ == "__main__":
         # 添加Category
         db.insert_many("Category", category_data)
         # 初始化Agent
-        agent_data = read_csv("plugins-gs-260307.txt")
+        agent_data = read_csv("../plugins-gs-260307.txt")
         # 格式化 agent 数据
         for index, agent in enumerate(agent_data):
             agent_data[index]["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, agent["title"]))
