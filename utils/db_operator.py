@@ -252,6 +252,16 @@ class DatabaseOperator:
             return False
 
 
+    def delete_one(self, table_name: str, id: int) -> bool:
+        try:
+            sql = f"DELETE FROM {table_name} WHERE id = ?"
+            self.cursor.execute(sql, (id,))
+            self.conn.commit()
+            return True
+        except Exception:
+            self.conn.rollback()
+            return False
+
     def close(self) -> None:
         """
         Close the database connection
