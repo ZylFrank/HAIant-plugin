@@ -13,8 +13,12 @@ db = DatabaseOperator(os.path.join(PROJECT_DIR, SCHEMA_DATA["database"]["path"])
 
 db.init_database(SCHEMA_DATA["tables"], force=False)
 
+# 默认开启swagger
+# app = FastAPI()
 
-app = FastAPI()
+# 关闭swagger
+app = FastAPI(docs_url=None, redoc_url=None)
+
 
 # Mount the static files directory
 app.mount("/static", StaticFiles(directory="public"), name="static")
